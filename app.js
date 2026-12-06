@@ -1,4 +1,3 @@
-
 import { supabase } from './supabase.js';
 
 // ==========================================
@@ -1402,6 +1401,241 @@ document.getElementById('registerKmButton')
 
     await carregarDesafios();
   });
+
+
+// ==========================================
+// 21. IYFY TRAINING — BIBLIOTECA E PLANILHAS
+// ==========================================
+
+const trainingLibrary = document.getElementById('trainingLibrary');
+const trainingProgramView = document.getElementById('trainingProgramView');
+
+const trainingPrograms = {
+  '5k-start': {
+    title: '5K', distance: '5K', level: 'INICIANTE', subtitle: 'Adaptação inicial',
+    objective: 'Familiarizar o corredor com a corrida, desenvolver tolerância gradual ao esforço e estabelecer uma rotina.',
+    prerequisite: 'Conseguir caminhar aproximadamente 30 minutos sem desconforto e não apresentar contraindicações conhecidas à prática.',
+    intensity: 'PSE 2–3 — esforço leve, com respiração confortável e possibilidade de conversar normalmente.',
+    sessions: [
+      ['07/12','8 × (1 min correndo + 2 min caminhando)'],['09/12','8 × (1 min correndo + 2 min caminhando)'],['12/12','8 × (1 min correndo + 2 min caminhando)'],
+      ['14/12','8 × (1 min 30 s correndo + 2 min caminhando)'],['16/12','8 × (1 min 30 s correndo + 2 min caminhando)'],['19/12','8 × (1 min 30 s correndo + 1 min 30 s caminhando)'],
+      ['21/12','8 × (2 min correndo + 2 min caminhando)'],['23/12','8 × (2 min correndo + 1 min 30 s caminhando)'],['26/12','6 × (3 min correndo + 2 min caminhando)'],
+      ['28/12','6 × (2 min correndo + 2 min caminhando)'],['30/12','6 × (2 min correndo + 2 min caminhando)']
+    ],
+    note: 'O objetivo não é correr rápido, mas completar os intervalos com conforto. Se a sessão ficar difícil, repita a etapa anterior ou aumente os períodos de caminhada.'
+  },
+  '5k-evolution': {
+    title: '5K', distance: '5K', level: 'INTERMEDIÁRIO', subtitle: 'Desenvolvimento e manutenção',
+    objective: 'Consolidar a capacidade de correr continuamente, melhorar a resistência aeróbica e manter a consistência.',
+    prerequisite: 'Já conseguir correr 5 km continuamente.', intensity: 'PSE 2–3 — corrida leve, com respiração confortável e possibilidade de conversar normalmente.',
+    sessions: [
+      ['07/12','25 min de corrida leve'],['09/12','25 min de corrida leve'],['12/12','30 min de corrida leve'],['14/12','30 min de corrida leve'],['16/12','25 min de corrida leve'],['19/12','35 min de corrida leve'],['21/12','30 min de corrida leve'],['23/12','30 min de corrida leve'],['26/12','35 min de corrida leve'],['28/12','25 min de corrida leve'],['30/12','20–25 min de corrida leve']
+    ],
+    note: 'Quem já estiver habituado poderá terminar algumas sessões com quatro acelerações leves de 15 segundos, recuperando caminhando. É opcional e não deve ser feito por quem ainda não domina a corrida contínua ou apresenta fadiga.'
+  },
+  '10k-start': {
+    title: '10K', distance: '10K', level: 'INICIANTE', subtitle: 'Construção de resistência',
+    objective: 'Desenvolver gradualmente a resistência necessária para sustentar períodos maiores de corrida.',
+    prerequisite: 'Completar aproximadamente 5 km, mesmo que em ritmo confortável, e já ter alguma experiência regular de corrida.',
+    intensity: 'PSE 2–3 — esforço leve, com respiração confortável e possibilidade de conversar normalmente.',
+    sessions: [
+      ['07/12','6 × (3 min correndo + 2 min caminhando)'],['09/12','6 × (3 min correndo + 2 min caminhando)'],['12/12','7 × (3 min correndo + 2 min caminhando)'],['14/12','7 × (3 min correndo + 2 min caminhando)'],['16/12','6 × (4 min correndo + 2 min caminhando)'],['19/12','7 × (4 min correndo + 2 min caminhando)'],['21/12','6 × (4 min correndo + 2 min caminhando)'],['23/12','7 × (4 min correndo + 2 min caminhando)'],['26/12','8 × (4 min correndo + 2 min caminhando)'],['28/12','6 × (3 min correndo + 2 min caminhando)'],['30/12','6 × (3 min correndo + 2 min caminhando)']
+    ],
+    note: 'O propósito é aumentar gradualmente o tempo acumulado de corrida, sem obrigar o atleta a completar 10 km durante dezembro. Este programa não é indicado para uma pessoa sedentária começar do zero e completar 10 km em três semanas.'
+  },
+  '10k-evolution': {
+    title: '10K', distance: '10K', level: 'INTERMEDIÁRIO', subtitle: 'Consolidação aeróbica',
+    objective: 'Manter a regularidade, desenvolver a resistência aeróbica e preparar o corredor para uma temporada mais estruturada.',
+    prerequisite: 'Conseguir completar 10 km confortavelmente e ter experiência recente de treinamento regular.',
+    intensity: 'PSE 2–3 — corrida leve, com respiração confortável e possibilidade de conversar normalmente.',
+    sessions: [
+      ['07/12','35 min de corrida leve'],['09/12','30 min de corrida leve'],['12/12','40 min de corrida leve'],['14/12','40 min de corrida leve'],['16/12','35 min de corrida leve'],['19/12','45 min de corrida leve'],['21/12','40 min de corrida leve'],['23/12','35 min de corrida leve'],['26/12','50 min de corrida leve'],['28/12','35 min de corrida leve'],['30/12','30 min de corrida leve']
+    ],
+    note: 'Não precisamos introduzir intervalados intensos neste curto período. A intenção é chegar a janeiro com uma rotina consistente, não acumular fadiga.'
+  }
+};
+
+function trainingEscape(value) {
+  return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+
+function abrirPlanilha(programId) {
+  const program = trainingPrograms[programId];
+  if (!program || !trainingLibrary || !trainingProgramView) return;
+
+  const rows = program.sessions.map(([date, session]) => `
+    <tr><td>${trainingEscape(date)}</td><td>${trainingEscape(session)}</td></tr>
+  `).join('');
+
+  trainingLibrary.hidden = true;
+  trainingProgramView.hidden = false;
+  trainingProgramView.innerHTML = `
+    <button class="text-button training-back" type="button" data-training-back>VOLTAR À BIBLIOTECA</button>
+    <div class="training-detail-hero">
+      <div><span class="eyebrow">IYFY TRAINING · ${trainingEscape(program.level)}</span>
+      <h2>${trainingEscape(program.title)}</h2><p>${trainingEscape(program.subtitle)}</p></div>
+      <div class="training-detail-distance">${trainingEscape(program.distance)}</div>
+    </div>
+    <div class="training-detail-grid">
+      <article class="training-detail-card"><span class="training-level">OBJETIVO</span><p>${trainingEscape(program.objective)}</p></article>
+      <article class="training-detail-card"><span class="training-level">PRÉ-REQUISITO</span><p>${trainingEscape(program.prerequisite)}</p></article>
+      <article class="training-detail-card"><span class="training-level">INTENSIDADE</span><p>${trainingEscape(program.intensity)}</p></article>
+    </div>
+    <section class="training-detail-section"><div class="eyebrow">07 A 30 DE DEZEMBRO</div><h3>Planilha de corrida</h3>
+      <div class="training-table-wrap"><table class="training-table"><thead><tr><th>DATA</th><th>SESSÃO</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="training-note">${trainingEscape(program.note)}</p>
+    </section>
+    <section class="training-detail-section"><div class="eyebrow">COMPLEMENTO DOS QUATRO PROGRAMAS</div><h3>Fortalecimento muscular</h3>
+      <div class="training-strength-grid">
+        <div class="training-detail-card"><h4>Treinamento A — membros inferiores e estabilidade</h4><ul>
+          <li>Agachamento até uma cadeira — 2 × 8–12</li><li>Elevação pélvica — 2 × 10–12</li><li>Elevação de panturrilhas — 2 × 12–15</li><li>Bird dog — 2 × 8 por lado</li></ul></div>
+        <div class="training-detail-card"><h4>Treinamento B — força e controle corporal</h4><ul>
+          <li>Subida em degrau baixo e estável — 2 × 8 por lado</li><li>Elevação pélvica unilateral assistida ou bilateral — 2 × 8–10</li><li>Prancha lateral com joelhos apoiados — 2 × 15–20 s por lado</li><li>Elevação de panturrilhas com joelhos levemente flexionados — 2 × 12</li></ul></div>
+      </div>
+      <p class="training-note">Descansar de 45 a 90 segundos entre as séries. Executar os movimentos com controle e sem chegar à falha muscular. Iniciantes podem começar com uma série por exercício. Interromper diante de dor ou perda de controle do movimento.</p>
+    </section>
+    <section class="training-detail-section"><div class="eyebrow">ROTINA SEMANAL</div><h3>Organização e recuperação</h3>
+      <div class="training-week-grid"><span>SEGUNDA</span><b>Corrida</b><span>TERÇA</span><b>Fortalecimento A</b><span>QUARTA</span><b>Corrida</b><span>QUINTA</span><b>Recuperação</b><span>SEXTA</span><b>Fortalecimento B</b><span>SÁBADO</span><b>Corrida</b><span>DOMINGO</span><b>Descanso</b></div>
+    </section>
+    <section class="training-detail-section"><div class="eyebrow">ANTES E DEPOIS DA CORRIDA</div><h3>Aquecimento e desaquecimento</h3>
+      <div class="training-detail-grid"><div class="training-detail-card"><h4>Antes · 5–8 minutos</h4><ul><li>Caminhada progressiva</li><li>Mobilidade de tornozelos e quadril</li><li>Movimentos dinâmicos leves</li></ul></div><div class="training-detail-card"><h4>Depois · 5 minutos</h4><ul><li>Caminhada leve</li><li>Recuperação da respiração</li><li>Hidratação</li></ul></div></div>
+    </section>
+    <section class="training-detail-section training-safety"><div class="eyebrow">ORIENTAÇÕES IMPORTANTES</div><h3>Regras de segurança IYFY TRAINING</h3>
+      <ol><li>Não compensar treinos perdidos realizando sessões extras.</li><li>Não aumentar o ritmo para acompanhar outros corredores.</li><li>Não correr com dor persistente ou que altere a maneira de pisar.</li><li>Respeitar os dias de recuperação.</li><li>Em caso de tontura, dor no peito, falta de ar incomum ou mal-estar, interromper o exercício e procurar avaliação adequada.</li><li>Pessoas com doenças conhecidas, sintomas ou limitações relevantes devem buscar orientação profissional antes de iniciar.</li><li>Priorizar hidratação, roupas adequadas e horários menos quentes.</li><li>Esta planilha não substitui avaliação individual.</li></ol>
+    </section>
+    <p class="training-disclaimer">Edição de transição 2026 · 07 a 31 de dezembro. O conteúdo é educativo e geral. Ajuste ou interrompa a atividade se houver desconforto e procure orientação profissional quando necessário.</p>
+    <button class="outline-button training-back-bottom" type="button" data-training-back>VOLTAR À BIBLIOTECA</button>
+  `;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function voltarBibliotecaTreinos() {
+  if (!trainingLibrary || !trainingProgramView) return;
+  trainingProgramView.hidden = true;
+  trainingProgramView.replaceChildren();
+  trainingLibrary.hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('page-training')?.addEventListener('click', event => {
+  const programButton = event.target.closest('[data-training-program]');
+  if (programButton) abrirPlanilha(programButton.dataset.trainingProgram);
+  if (event.target.closest('[data-training-back]')) voltarBibliotecaTreinos();
+});
+
+
+
+// ==========================================
+// IYFY CHALLENGES — EXPLICAÇÃO DOS DESAFIOS 2027
+// ==========================================
+
+const challengeDescriptions = {
+  'no-zero-days': {
+    title: 'NO ZERO DAYS', tagline: 'Show up every day.',
+    paragraphs: ['Durante todo o mês de janeiro, seu desafio será não ficar nenhum dia parado! Você deverá realizar alguma atividade física todos os dias. Vale correr, caminhar, andar de bicicleta, treinar na esteira, fazer flexões, polichinelos, lutar ou praticar qualquer outra atividade física.', 'O objetivo é simples: movimentar o corpo todos os dias, sem deixar nenhum dia zerado!']
+  },
+  'the-first-100k': {
+    title: 'THE FIRST 100K', tagline: '100K. A new beginning.',
+    paragraphs: ['Seu objetivo é acumular 100 quilômetros ou mais durante todo o mês de janeiro. Você pode dividir essa distância como quiser, correndo um pouco a cada dia ou fazendo distâncias maiores em determinados dias.', 'Vale corrida, caminhada e esteira. O importante é alcançar os 100 km até o final do mês!']
+  },
+  '28-days-running': {
+    title: '28 DAYS RUNNING', tagline: '28 Days. Keep Moving.',
+    paragraphs: ['O desafio é correr durante 28 dias consecutivos, sem pular nenhum dia! Você escolhe a distância: pode ser 1 km, 2 km, 3,5 km, 5 km, 10 km ou até mais.', 'Não importa a velocidade nem a distância percorrida. O importante é correr todos os dias durante os 28 dias do desafio.']
+  },
+  'last-runner-standing-level-1': {
+    title: 'LAST RUNNER STANDING LEVEL 1', tagline: 'Only one remains.',
+    paragraphs: ['Os participantes deverão completar voltas em um circuito ou quarteirão, cujo percurso será definido pela organização.', 'Ao final de cada volta, os últimos colocados serão eliminados da disputa. A dinâmica continuará se repetindo até restarem apenas 10 corredores.', 'Esses 10 sobreviventes garantirão uma vaga na grande final: a Batalha dos Sobreviventes!']
+  },
+  'iyfy-block-by-block': {
+    title: 'IYFY BLOCK BY BLOCK', tagline: 'Explore More. Run Further.',
+    paragraphs: ['Prepare-se para explorar a cidade correndo! Neste desafio, os participantes deverão percorrer diferentes ruas e bairros, conhecendo novos lugares enquanto acumulam quilômetros.', 'A proposta é sair da rota de sempre, descobrir novos caminhos e explorar a cidade passo a passo, ou melhor, bloco por bloco!']
+  },
+  'squad-250k': {
+    title: 'SQUAD 250K', tagline: 'One team. 250 kilometers.',
+    paragraphs: ['Monte seu squad com até 4 pessoas: você e mais 3 integrantes.', 'Juntos, vocês deverão acumular 250 quilômetros ou mais durante o período do desafio. Cada integrante pode contribuir com a distância que conseguir percorrer.', 'Vale corrida, caminhada e esteira. O objetivo é unir forças para alcançar os 250 km como equipe!']
+  },
+  'the-distance-is-yours': {
+    title: 'THE DISTANCE IS YOURS', tagline: 'Your pace. Your distance. Your challenge.',
+    paragraphs: ['Neste desafio, você escolhe a sua própria meta de distância! Pode ser 5 km, 10 km, 21 km, 42 km ou qualquer outra distância que desejar.', 'O objetivo é completar a distância escolhida, respeitando seu próprio ritmo e seus limites. Aqui, o desafio é seu e a conquista também!']
+  },
+  'last-runner-standing-level-2': {
+    title: 'LAST RUNNER STANDING LEVEL 2', tagline: 'Only one remains.',
+    paragraphs: ['A segunda edição do Last Runner Standing chega com a mesma dinâmica: os participantes deverão completar voltas em um circuito, e os últimos colocados serão eliminados a cada rodada.', 'A disputa continuará até restarem apenas 10 corredores. Os 10 sobreviventes garantirão sua classificação para a grande final, onde enfrentarão os classificados da primeira edição na Batalha dos Sobreviventes!']
+  },
+  'squad-500k': {
+    title: 'SQUAD 500K', tagline: 'One team. 500 kilometers.',
+    paragraphs: ['Monte seu squad com até 5 pessoas: você e mais 4 integrantes.', 'Juntos, vocês deverão acumular 500 quilômetros ou mais durante o período do desafio. Cada integrante poderá contribuir com quantos quilômetros conseguir.', 'Vale corrida, caminhada e esteira. Aqui, o trabalho em equipe será fundamental para alcançar os 500 km!']
+  },
+  'odyssey': {
+    title: 'ODYSSEY', tagline: 'Every clue. A new discovery.',
+    paragraphs: ['Prepare-se para uma caça ao tesouro! Durante o desafio, você receberá pistas que deverá interpretar e desvendar para descobrir os próximos passos.', 'Cada pista levará a uma nova descoberta, até que você consiga encontrar o destino final e conquistar a recompensa.', 'Fique atento aos detalhes: cada pista pode ser a chave para chegar ao tesouro!']
+  },
+  'squad-vs-squad': {
+    title: 'SQUAD VS SQUAD', tagline: 'Your squad. Your mission.',
+    paragraphs: ['É hora de colocar um squad contra o outro! Neste desafio, as equipes se enfrentarão em uma corrida de revezamento.', 'Cada integrante deverá cumprir sua parte do percurso e passar o revezamento para o próximo companheiro de equipe. Vence o squad que completar todo o percurso primeiro!', 'Estratégia, velocidade e trabalho em equipe farão a diferença.']
+  },
+  'last-runner-standing': {
+    title: 'LAST RUNNER STANDING', tagline: 'The final.',
+    paragraphs: ['Chegou a grande final! Os 20 corredores classificados nas duas edições anteriores do Last Runner Standing se enfrentarão em uma batalha para definir o último sobrevivente.', 'Mas não será uma corrida comum: o percurso terá aproximadamente 10 km, divididos em cerca de 10 voltas no circuito.', 'A cada volta, os últimos colocados serão eliminados, até restar apenas um corredor.', 'Aqui, não basta ser rápido. Será preciso combinar velocidade, resistência e estratégia para sobreviver até o final e conquistar o título de Last Runner Standing!']
+  },
+  'no-limits': {
+    title: 'NO LIMITS', tagline: 'One team. No limits.',
+    paragraphs: ['Monte seu squad com até 4 pessoas: você e mais 3 integrantes.', 'O objetivo é acumular o maior número possível de quilômetros durante o período do desafio. Cada integrante poderá contribuir com a distância que conseguir percorrer.', 'Ao final, todos os squads serão comparados, e a equipe que acumular a maior quilometragem será a grande vencedora!', 'Aqui, não existe uma distância mínima para alcançar. O objetivo é ir além e superar os outros squads!']
+  },
+  'the-last-200k': {
+    title: 'THE LAST 200K', tagline: 'Grand finale.',
+    paragraphs: ['Para fechar o ano com chave de ouro, seu desafio será acumular 200 quilômetros ou mais durante todo o mês de dezembro.', 'Você pode dividir essa distância como quiser ao longo do mês. Vale corrida, caminhada e esteira.', 'O objetivo é completar os 200 km e terminar o ano mostrando que não existem limites para quem está disposto a continuar!']
+  }
+};
+
+const challengeGrid = document.querySelector('#page-challenges .challenge-grid');
+const challengeUpcomingHeading = document.getElementById('challengesUpcomingHeading');
+const challengeDetailView = document.getElementById('challengeDetailView');
+const challengeDetailTitle = document.getElementById('challengeDetailTitle');
+const challengeDetailTagline = document.getElementById('challengeDetailTagline');
+const challengeDetailDescription = document.getElementById('challengeDetailDescription');
+
+function openChallengeDetails(key) {
+  const challenge = challengeDescriptions[key];
+  if (!challenge || !challengeGrid || !challengeDetailView) return;
+
+  challengeDetailTitle.textContent = challenge.title;
+  challengeDetailTagline.textContent = challenge.tagline;
+  challengeDetailDescription.replaceChildren();
+
+  challenge.paragraphs.forEach(paragraph => {
+    const p = document.createElement('p');
+    p.textContent = paragraph;
+    challengeDetailDescription.appendChild(p);
+  });
+
+  challengeGrid.hidden = true;
+  if (challengeUpcomingHeading) challengeUpcomingHeading.hidden = true;
+  challengeDetailView.hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeChallengeDetails() {
+  if (!challengeGrid || !challengeDetailView) return;
+  challengeDetailView.hidden = true;
+  challengeGrid.hidden = false;
+  if (challengeUpcomingHeading) challengeUpcomingHeading.hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+if (challengeGrid) {
+  challengeGrid.addEventListener('click', event => {
+    const button = event.target.closest('[data-challenge-info]');
+    if (button) openChallengeDetails(button.dataset.challengeInfo);
+  });
+}
+
+if (challengeDetailView) {
+  challengeDetailView.addEventListener('click', event => {
+    if (event.target.closest('[data-challenge-back]')) closeChallengeDetails();
+  });
+}
+
 
 // ==========================================
 // 21. INICIALIZAÇÃO
