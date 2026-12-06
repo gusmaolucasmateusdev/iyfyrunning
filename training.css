@@ -1,0 +1,66 @@
+/* IYFY TRAINING — biblioteca e páginas de planilha */
+.training-intro-note, .training-coming-soon, .training-detail-card, .training-detail-hero {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.training-intro-note { margin-top: 20px; padding: 22px 26px; }
+.training-intro-note strong { display:block; font-size:13px; margin-bottom:5px; }
+.training-intro-note p { color:var(--muted); font-size:13px; line-height:1.7; }
+.training-card .outline-button { cursor:pointer; }
+.training-card .outline-button:hover { background:#fff; color:#000; border-color:#fff; }
+.training-coming-soon { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-top:24px; padding:26px; }
+.training-coming-soon h3 { margin:8px 0 4px; font-size:22px; }
+.training-coming-soon p { color:var(--muted); font-size:13px; }
+.coming-date { font-size:11px; letter-spacing:.1em; color:var(--muted); border:1px solid var(--line-strong); padding:9px 12px; white-space:nowrap; }
+.training-back { margin:0 0 22px; }
+.training-detail-hero { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:38px; margin-bottom:20px; }
+.training-detail-hero h2 { font-size:clamp(34px,5vw,54px); letter-spacing:-.05em; margin:14px 0 6px; }
+.training-detail-hero p { color:var(--muted); }
+.training-detail-distance { font-size:clamp(64px,10vw,112px); line-height:1; font-weight:600; letter-spacing:-.07em; color:#333; }
+.training-detail-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:20px 0 36px; }
+.training-detail-card { padding:22px; min-width:0; }
+.training-detail-card p { margin-top:12px; color:var(--muted); font-size:13px; line-height:1.7; }
+.training-detail-section { margin:38px 0; }
+.training-detail-section h3 { font-size:23px; margin:8px 0 18px; }
+.training-table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius); }
+.training-table { width:100%; border-collapse:collapse; min-width:320px; }
+.training-table th { background:var(--surface); color:var(--muted); font-size:10px; letter-spacing:.1em; text-align:left; font-weight:500; }
+.training-table th, .training-table td { padding:14px 18px; border-bottom:1px solid var(--line); }
+.training-table tr:last-child td { border-bottom:0; }
+.training-table td:first-child { width:110px; color:var(--muted); font-size:12px; white-space:nowrap; }
+.training-table td:last-child { font-size:13px; }
+.training-note { margin-top:14px; padding:16px 18px; border-left:2px solid var(--line-strong); background:var(--surface); color:var(--muted); font-size:13px; line-height:1.7; }
+.training-strength-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.training-detail-card h4 { font-size:14px; margin-bottom:12px; }
+.training-detail-card ul, .training-safety ol { padding-left:20px; color:var(--muted); font-size:13px; line-height:1.8; }
+.training-week-grid { display:grid; grid-template-columns:130px 1fr; border-top:1px solid var(--line); }
+.training-week-grid span, .training-week-grid b { padding:12px 14px; border-bottom:1px solid var(--line); }
+.training-week-grid span { color:var(--muted); font-size:10px; letter-spacing:.08em; }
+.training-week-grid b { font-size:13px; font-weight:500; }
+.training-safety { padding:24px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); }
+.training-safety ol { padding-left:22px; }
+.training-disclaimer { margin:28px 0; color:var(--faint); font-size:12px; line-height:1.7; }
+.training-back-bottom { max-width:320px; }
+@media (max-width:780px) {
+ .training-coming-soon, .training-detail-hero { align-items:flex-start; flex-direction:column; padding:26px 22px; }
+ .training-detail-grid, .training-strength-grid { grid-template-columns:1fr; }
+ .training-detail-distance { font-size:64px; }
+ .training-week-grid { grid-template-columns:105px 1fr; }
+}
+
+
+/* IYFY CHALLENGES — páginas de explicação dos desafios 2027 */
+.challenge-info-button { cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:10px; }
+.challenge-info-button:hover, .challenge-detail-back:hover, .challenge-detail-back-bottom:hover { background:#fff; color:#080808; border-color:#fff; }
+.challenge-detail-view { margin-top:28px; }
+.challenge-detail-view[hidden] { display:none !important; }
+.challenge-detail-back { margin-bottom:18px; }
+.challenge-detail-panel { max-width:900px; padding:clamp(24px,5vw,48px); border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); }
+.challenge-detail-panel h2 { margin:14px 0 8px; font-size:clamp(30px,5vw,48px); line-height:1.08; letter-spacing:-.045em; }
+.challenge-detail-tagline { color:var(--muted); font-size:14px; }
+.challenge-detail-divider { height:1px; background:var(--line); margin:28px 0; }
+.challenge-detail-panel h3 { font-size:20px; margin-bottom:18px; }
+.challenge-detail-description { max-width:720px; }
+.challenge-detail-description p { color:var(--muted); font-size:14px; line-height:1.85; margin:0 0 16px; }
+.challenge-detail-description p:last-child { margin-bottom:0; }
+.challenge-detail-back-bottom { margin-top:20px; }
+@media (max-width:600px) { .challenge-detail-panel { padding:24px 20px; } .challenge-detail-description p { font-size:13px; } }
